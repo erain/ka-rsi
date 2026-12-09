@@ -1,0 +1,21 @@
+# Symlinks to upstream checkouts in ~/src/
+repos/
+
+# Python / Go / local experiment artifacts
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+results/
+runs/
+scratch/
+
+# Secrets & local env overrides
+.env
+.env.*
+!.env.example
+
+# OS / editor files
+.DS_Store
+*.swp

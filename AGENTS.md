@@ -1,0 +1,57 @@
+# AGENTS.md — `ka-rsi` Operating & Learning Guide
+
+`ka-rsi` (**Kubernetes Agents — Recursive Self-Improvement**) is a personal research map, learning curriculum, and experiment index for mastering modern **Eval-Driven ML / Agentic Systems Engineering** (`Evals & Verifiers` → `Harness Architecture` → `Synthetic Data & RLVR` → `RSI Software Factories`) while shipping real improvements upstream.
+
+## 1. Workspace Topology (`ka-rsi` vs `~/src/`)
+
+- **This repository (`/home/ubuntu/ka-rsi`)** holds **only** the project map, architecture notes, concept syntheses, and cross-repo experiment scripts (`docs/`, `notes/`, `experiments/`).
+- **All upstream repositories live in `/home/ubuntu/src/<repo>`** with full read/write Git checkouts (and convenience symlinks under `repos/<repo>` gitignored here):
+  - `/home/ubuntu/src/devops-bench` (`kubernetes-sigs/devops-bench`)
+  - `/home/ubuntu/src/kube-agents` (`gke-labs/kube-agents`)
+  - `/home/ubuntu/src/eval-runner` (`gke-labs/eval-runner`)
+  - `/home/ubuntu/src/auto-optimizer` (`gke-labs/auto-optimizer`)
+  - `/home/ubuntu/src/env-rl` (`gke-labs/env-rl`)
+  - `/home/ubuntu/src/verifiers` (`PrimeIntellect-ai/verifiers`)
+  - `/home/ubuntu/src/rl-for-k8s` (`gke-labs/rl-for-k8s`)
+- Because upstream repositories move quickly, always fetch `upstream/main` inside `/home/ubuntu/src/<repo>` and cut a fresh feature branch before making any upstream change.
+
+## 2. Planning & Execution Pattern (GitHub Issues as Source of Truth)
+
+GitHub Issues in `ka-rsi` are the **single source of truth** for our roadmap and active work. Because the primary goal of `ka-rsi` is **deep understanding paired with real upstream impact**, we move deliberately ("慢慢来") and structure every milestone Issue around five mandatory sections:
+
+1. **Learning Objectives & Key Concepts**: The exact ML, evaluation, statistical, or systems concepts to internalize (no black-box hand-waving).
+2. **Code Reading Targets**: Specific files, types, and execution paths in `~/src/<repo>` to read and trace together.
+3. **Hands-On Lab / Verification**: Reproducible local commands, traces to inspect, and experiments to run.
+4. **Concept Mastery Check**: Concrete questions and design trade-offs the human author should be able to explain clearly in their own words before closing the issue.
+5. **Upstream Contribution Target**: A focused, well-scoped upstream improvement (bug fix, new eval/verifier, statistical/pass@k support, cheat-detection hardening, or harness optimization) prepared according to upstream best practices.
+
+**Pacing rule for AI assistants**: Never dump an opaque multi-hundred-line patch and rush to the next ticket. Walk through the architecture, verify understanding at each step, and ensure every line proposed upstream can be explained line-by-line by the human author in code review.
+
+## 3. Upstream Pull Request Best Practices
+
+Before touching any upstream repository in `~/src/<repo>`, **always re-read that repository's own `AGENTS.md` and `CONTRIBUTING.md`** in addition to global engineering rules:
+
+### Universal Rules (All Upstream Repos)
+- **Zero AI attribution in commits**: Never add `Co-Authored-By:`, `Assisted-by:`, `Generated with ...`, or similar trailers to commit messages (breaks CNCF/Kubernetes CLA checks).
+- **Transparent PR disclosure**: Include one plain sentence in the PR description (e.g., *"Drafted with an AI coding assistant; I reviewed and tested every change."*).
+- **Overlap check first**: Search open upstream issues and PRs via `gh` before coding so we do not duplicate active work.
+- **Draft mode & small scope**: Push feature branches to the `erain/<repo>` fork. Keep PRs small and single-purpose (ideally S/M/L, under 200–500 lines). Always open PRs as `--draft` and never mark ready or merge without explicit user instruction.
+- **Author's first review**: Run the repository's full test, lint, and boilerplate targets locally and re-read the complete `git diff` before proposing.
+
+### Repo-Specific Contracts
+- **`kubernetes-sigs/devops-bench` (CNCF `kubernetes-sigs`)**:
+  - Exclusively use `uv` (`uv sync`, `uv run pytest`, `uv run ruff check --fix && uv run ruff format`, `uv run pre-commit run --all-files`).
+  - Every Python file requires complete type hints and the Apache 2.0 license header (`uv run python hack/boilerplate.py --dry-run`).
+  - Strictly preserve **cloud-vendor neutrality** in generic framework code and user-facing strings (`devops_bench/providers/<vendor>` owns vendor terms).
+  - **CNCF human-initiation rule**: Prepare the tested branch on `erain/devops-bench` and draft the PR description locally; let the human initiate issue/PR submission on `github.com/kubernetes-sigs/devops-bench`.
+- **`gke-labs/kube-agents`**:
+  - Follow `.agents/rules/` (`core_engineering.md`, `eval_driven_development.md`, `pre_pr_review.md`, `documentation.md`).
+  - Conventional Commits (`type(scope): outcome`) and no magic constants (declare named constants at top of file).
+  - Use `.github/PULL_REQUEST_TEMPLATE.md` (never `gh pr create --fill`), completing `Self-Review` (adversarial + docs-drift checks in a clean context) and `Testing → Live validation`.
+  - Any change affecting agent behavior requires the **Eval-Driven Development loop**: `Red` case → `Implement` → `3× Green` → register case (or documented exemption).
+- **`gke-labs/auto-optimizer` & `gke-labs/eval-runner`**:
+  - Go standard library first; active-voice technical writing; strict PR line budget (~200 lines max including tests in `auto-optimizer`).
+  - Run `gofmt -l .`, `go vet ./...`, `go test ./...`, and `ap` targets (`ap generate //...`, `ap lint`, `ap test`) where configured.
+- **`gke-labs/env-rl`**:
+  - Acceptance-criteria-first workflow (`docs/plans/<name>/acceptance-criteria.md` ID cited in tests and `## Criteria` PR section).
+  - Run `make verify-boilerplate verify-gofmt verify-go-client-deps verify-docs verify-protos verify-layers vet test` and `ruff check` / `pytest` on touched Python modules.
