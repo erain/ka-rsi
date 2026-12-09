@@ -17,13 +17,18 @@
 
 ## 2. Planning & Execution Pattern (GitHub Issues as Source of Truth)
 
-GitHub Issues in `ka-rsi` are the **single source of truth** for our roadmap and active work. Because the primary goal of `ka-rsi` is **deep understanding paired with real upstream impact**, we move deliberately ("慢慢来") and structure every milestone Issue around five mandatory sections:
+GitHub Issues in `ka-rsi` are the **single source of truth** for our roadmap and active work.
 
-1. **Learning Objectives & Key Concepts**: The exact ML, evaluation, statistical, or systems concepts to internalize (no black-box hand-waving).
-2. **Code Reading Targets**: Specific files, types, and execution paths in `~/src/<repo>` to read and trace together.
-3. **Hands-On Lab / Verification**: Reproducible local commands, traces to inspect, and experiments to run.
-4. **Concept Mastery Check**: Concrete questions and design trade-offs the human author should be able to explain clearly in their own words before closing the issue.
-5. **Upstream Contribution Target**: A focused, well-scoped upstream improvement (bug fix, new eval/verifier, statistical/pass@k support, cheat-detection hardening, or harness optimization) prepared according to upstream best practices.
+**Target Persona & North Star**: Our goal is **Senior Staff Systems Engineer IC mastery** in the Agentic / Post-Training / RSI domain — stripping away ML black-box mysticism by mapping every mechanism onto concrete **systems primitives** (control/data plane boundaries, state invariants, zero-trust sandboxes, tail-latency/KV-cache bottlenecks, statistical SLOs, and feedback-loop stability; see [`docs/systems-mental-map.md`](docs/systems-mental-map.md)). Even operating hands-on as a solo Senior Staff IC, the human author should be able to design, critique, debug, and ship any piece of this stack independently.
+
+Because deep architectural intuition paired with real upstream impact beats rushing, we move deliberately ("慢慢来") and structure every milestone Issue around **six mandatory sections**:
+
+1. **Systems Mental Model & De-Mystification**: What this component *actually does* on the wire in systems engineering terms, and how it maps onto distributed systems / K8s primitives we already know.
+2. **Learning Objectives & Core Concepts**: The exact evaluation, statistical, RLVR, or harness architecture concepts to internalize.
+3. **Code Reading Targets**: Specific files, types, state machines, and execution paths in `~/src/<repo>` to read and trace together.
+4. **Hands-On Lab / Telemetry Inspection**: Reproducible local commands, raw traces/OTel spans/curves to inspect, and experiments to run.
+5. **Staff IC Design & Mastery Check**: Concrete whiteboard-level architecture questions, failure modes (Reward Hacking, infra-vs-graded-fail conflation, bottlenecks at 100× scale), and design trade-offs the human author can explain clearly before closing the issue.
+6. **Upstream Contribution Target**: A focused, well-scoped upstream PR (bug fix, new eval/verifier, statistical/`pass@k` support, cheat-detection hardening, RL sandbox integration, or harness optimization) prepared according to upstream best practices.
 
 **Pacing rule for AI assistants**: Never dump an opaque multi-hundred-line patch and rush to the next ticket. Walk through the architecture, verify understanding at each step, and ensure every line proposed upstream can be explained line-by-line by the human author in code review.
 
