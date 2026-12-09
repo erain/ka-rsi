@@ -28,12 +28,15 @@ All upstream checkouts live directly under `/home/ubuntu/src/` with full write a
 
 ```text
 .
-├── AGENTS.md                 # Operating rules, pedagogical workflow & upstream PR standards
+├── .agents/skills/
+│   └── socratic-tutor/       # Jane Street's Socratic Tutor skill (MIT, janestreet/agent_skills)
+├── AGENTS.md                 # Operating rules, Socratic workflow & upstream PR standards
 ├── README.md                 # Project directory & entry point
 ├── docs/
+│   ├── systems-mental-map.md # Distributed Systems <-> Eval / RLVR / RSI translation guide
 │   ├── ecosystem-map.md      # 7-repo architecture & directory reference
 │   └── curriculum-plan.md    # Milestone & GitHub Issue blueprint (M0–M4)
-├── notes/                    # Concept deep-dives, trace postmortems, mastery notes
+├── notes/                    # Socratic skill-map state blocks, trace postmortems, mastery notes
 ├── experiments/              # Lightweight cross-repo analysis scripts & benchmark configs
 └── repos/                    # (gitignored) convenience symlinks -> ~/src/<repo>
 ```

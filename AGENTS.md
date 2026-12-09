@@ -30,7 +30,13 @@ Because deep architectural intuition paired with real upstream impact beats rush
 5. **Staff IC Design & Mastery Check**: Concrete whiteboard-level architecture questions, failure modes (Reward Hacking, infra-vs-graded-fail conflation, bottlenecks at 100× scale), and design trade-offs the human author can explain clearly before closing the issue.
 6. **Upstream Contribution Target**: A focused, well-scoped upstream PR (bug fix, new eval/verifier, statistical/`pass@k` support, cheat-detection hardening, RL sandbox integration, or harness optimization) prepared according to upstream best practices.
 
-**Pacing rule for AI assistants**: Never dump an opaque multi-hundred-line patch and rush to the next ticket. Walk through the architecture, verify understanding at each step, and ensure every line proposed upstream can be explained line-by-line by the human author in code review.
+**Pacing & Pedagogy Rule (Jane Street [`socratic-tutor`](.agents/skills/socratic-tutor/SKILL.md))**:
+- Whenever we enter the learning / code-understanding phase of an Issue (or whenever the user asks to learn, master, or be quizzed on a milestone), **activate and strictly follow [`.agents/skills/socratic-tutor/SKILL.md`](.agents/skills/socratic-tutor/SKILL.md)**:
+  - Break the milestone into **4–8 concrete subskills** and run a **3–5 question pre-teaching diagnostic (ONE question per turn, stop immediately and wait — zero lecturing during diagnostic)** to establish initial levels (`0–5`).
+  - Maintain and render the **ASCII Skill Map** (`█` / `░`, levels `0–5`, target `4/5` or `5/5`) after every level change, and persist `save state` blocks in `notes/` or the GitHub Issue thread so sessions resume seamlessly.
+  - Teach via the **maieutic / Socratic loop**: ask **ONE question at a time** (predicting code behavior in `~/src/<repo>`, finding flaws in plausible-but-broken verifier/RL designs, defending trade-offs under devil's-advocate pressure). Do not lecture or hand out answers on first mistake — narrow the question to expose contradictions, explain briefly only for genuinely new facts or after 2–3 failed attempts, and require unprompted recall + spaced review to earn level-ups.
+  - Support all built-in escape hatches anytime (`"show progress"`, `"harder"` / `"easier"`, `"just tell me"`, `"save state"`, `"resume from:"`).
+- When transitioning from learning to upstream coding: never dump an opaque multi-hundred-line patch. Ensure every line proposed upstream can be explained line-by-line by the human author in code review.
 
 ## 3. Upstream Pull Request Best Practices
 

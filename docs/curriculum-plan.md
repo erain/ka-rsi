@@ -96,7 +96,7 @@
 
 ### Issue M3.2: Trajectory Curation & Verifier-Filtered Synthetic Data Distillation
 - **Learning Objectives**:
-  - Connect your prior `k8s-model-training` SFT experience to **live-verifier-gated Rejection Sampling**: why filtering multi-turn agent trajectories with deterministic `devops-bench` verifiers + step-efficiency criteria beats unverified LLM distillation, and how to prevent **data contamination** and **mode collapse**.
+  - Connect prior QLoRA SFT / synthetic-data experience to **live-verifier-gated Rejection Sampling**: why filtering multi-turn agent trajectories with deterministic `devops-bench` verifiers + step-efficiency criteria beats unverified LLM distillation, and how to prevent **data contamination** and **mode collapse**.
 - **Code Reading**:
   - Compare trajectory schemas across `~/src/devops-bench/devops_bench/agents/result.py`, `~/src/kube-agents/bench/kube_agents_bench/worker_trajectory.py`, and `~/src/env-rl/internal/benchmarking/swebench/trajectories/`.
 - **Hands-On Lab**:
