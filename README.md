@@ -8,7 +8,7 @@ A structured learning map, architecture index, and experiment notebook for explo
 - **[docs/systems-mental-map.md](docs/systems-mental-map.md)** — **Start here for intuition**: translating Distributed Systems / K8s mastery directly into Evals, Harnesses, RLVR/GRPO, and RSI Software Factories (zero black boxes).
 - **[docs/ecosystem-map.md](docs/ecosystem-map.md)** — How the 7 upstream repositories fit together across the 4-layer stack, with directory & module breakdowns.
 - **[docs/curriculum-plan.md](docs/curriculum-plan.md)** — Step-by-step milestone roadmap (`M0.1` – `M4.2`), pairing every concept and lab with concrete upstream PR opportunities.
-- **GitHub Issues (Source of Truth)** — Active milestones, concept checklists, lab logs, and linked upstream PRs are tracked via GitHub Issues on this repository.
+- **[GitHub Issues — Source of Truth](https://github.com/erain/ka-rsi/issues)** ([Master Roadmap Epic #1](https://github.com/erain/ka-rsi/issues/1)) — Active milestones, Socratic skill maps (`0–5`), lab logs, and linked upstream PRs.
 
 ## Upstream Repositories (`~/src/*`)
 
