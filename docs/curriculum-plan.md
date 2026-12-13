@@ -1,139 +1,80 @@
-# Step-by-Step Learning & Upstream Contribution Plan
+# Step-by-Step Learning & Upstream Contribution Plan (`L0` – `L4`)
 
-> **Note:** Once the GitHub repository `erain/ka-rsi` is created, each milestone below becomes a dedicated **GitHub Issue** (our living source of truth). We progress **one issue at a time**, prioritizing conceptual clarity and upstream-grade engineering over speed.
-
----
-
-## Track 0 — Foundation & Baseline Map
-
-### Issue M0.1: Bootstrap `ka-rsi` Map, Local Toolchain (`tofu`), and Zero-Cost Smoke Run
-- **Learning Objectives**:
-  - Understand the end-to-end lifecycle of an infrastructure-grounded eval (`Provision → Agent Loop → Chaos → Deterministic Verify → Judge Score → Teardown`).
-  - Contrast static text benchmarks with live-state verification.
-- **Code Reading (`~/src/devops-bench`)**:
-  - `devops_bench/cli.py`, `devops_bench/run.py`, `devops_bench/evalharness/default.py`, `devops_bench/tasks/schema.py`.
-- **Hands-On Lab**:
-  - Install OpenTofu (`tofu`) locally; run `uv sync` and `uv run pytest` in `~/src/devops-bench`.
-  - Execute one `--no-infra` smoke run and one real local Kind run (`tasks/common/opa-remediation` or `tasks/kind/hpa-conflict`), then dissect every field of the emitted `results.json` and trajectory log.
-- **Upstream Contribution Opportunity**:
-  - Fix any onboarding/doc friction or pick up a small clean result/CLI bug in `devops-bench` (e.g., around manifest model canonicalization `#291`, judge fallback `#286`/`#290`, or timeout partial-trajectory preservation `#285`).
+> **Source of Truth:** Every milestone below is tracked as a dedicated **GitHub Issue in [`erain/ka-rsi`](https://github.com/erain/ka-rsi/issues)** ([Master Epic #1](https://github.com/erain/ka-rsi/issues/1)).
+> **Pedagogy:** Taught via Jane Street's [`socratic-tutor`](../.agents/skills/socratic-tutor/SKILL.md) (diagnostic placement $\rightarrow$ `0–5` ASCII Skill Map $\rightarrow$ one-question-at-a-time reasoning $\rightarrow$ earned mastery `>= 4/5`).
+> **PR Weight Calibration:**
+> - **Tier 1 (Primary PR Targets):** `devops-bench`, `kube-agents`, `eval-runner`, `auto-optimizer`, `env-rl` (plus `rl-for-k8s` / `verifiers`).
+> - **Tier 2 (Low-Weight, Surgical Only):** `agent-substrate/substrate` and `google/ax` — mature core runtimes where we avoid large refactors and only propose small, high-consensus bug/observability/doc/benchmark fixes (`ready-for-pr` or clear narrow defects).
 
 ---
 
-## Track 1 — Evals, Verifiers, Statistics & Anti-Cheating ("造尺子")
+## Track 0 — Foundation & Wire-Level Baseline
 
-### Issue M1.1: Anatomy of Deterministic Verifiers & Anti-Reward-Hacking (`cheat_detection`)
-- **Learning Objectives**:
-  - Outcome-based vs. path-based grading: why grading terminal cluster invariants beats matching `kubectl` strings.
-  - **Reward Hacking / Specification Gaming** in live environments (e.g., deleting probes to become `Ready`, reading `task.yaml` from disk, mutating baseline annotations) and how `cheat_detection` + sandbox boundaries block it.
-- **Code Reading (`~/src/devops-bench`)**:
-  - `devops_bench/verification/spec.py`, `runner.py`, `rollup.py`, `verifiers/`.
-  - `devops_bench/cheat_detection/detector.py`, `rules.py`, `inventory.py`.
-  - `devops_bench/metrics/pipeline.py` (how deterministic scores interact with `geval.py` and `checklist.py`).
-- **Hands-On Lab**:
-  - Trace how a `tasks/kind/*` scenario constructs its `chaos_spec` + `verification_spec`.
-  - Deliberately simulate a "cheating" fix against a Kind task and observe which verifier or `cheat_detection` rule catches (or misses!) it.
-- **Upstream Contribution Opportunity (`devops-bench`)**:
-  - Author a new reproducible `tasks/kind/<scenario>/task.yaml` from a real Kubernetes failure mode **or** harden verifier/cheat-detection gaps (e.g., `#245` indirect `task.yaml` discovery, `#248` agent-writable baseline annotations in `IdentityPreservedVerifier`, `#249` fixture false positives).
-
-### Issue M1.2: "An Agent Is a Distribution" — `pass@k`, `pass^k`, and Confidence-Interval Gates
-- **Learning Objectives**:
-  - Why single-run `pass@1` is statistically noisy for stochastic multi-turn agents.
-  - Mathematical & operational difference between **`pass@k`** (discovery/capability upper bound: at least 1 of $k$ succeeds — key for RL exploration & Best-of-N) and **`pass^k`** (production reliability: all $k$ attempts succeed — key for SRE automation).
-  - Paired head-vs-base hypothesis testing and confidence intervals (`IMPROVED` / `REGRESSED` / `INCONCLUSIVE`).
-- **Code Reading**:
-  - `~/src/devops-bench/devops_bench/metrics/passk.py`, `devops_bench/results/row.py`, `devops_bench/results/aggregate.py` (and `roadmap.md` §"Multi-Iteration Pass@k Scoring").
-  - `~/src/eval-runner/docs/concept/functionality.md`, `docs/decisions.md`, `pkg/`.
-  - `~/src/kube-agents/bench/kube_agents_bench/scoring.py`, `baselines.py`, `gate.py`.
-- **Hands-On Lab**:
-  - Run $k=5$ repetitions on a borderline task, compute empirical `pass@k`, `pass^k`, and Wilson/bootstrap confidence intervals, and compare `devops-bench`, `kube-agents/bench/gate.py`, and `eval-runner` verdict rules.
-- **Upstream Contribution Opportunity (`devops-bench` or `eval-runner`)**:
-  - Advance `devops-bench`'s planned **Multi-Iteration `Pass@k` / `Pass^k` execution & aggregation** (`roadmap.md` notes `build_rows()` still hard-codes `iteration=0`) **or** contribute a well-scoped statistical/execution unit in `gke-labs/eval-runner`.
+### `[M0.1]` (#2) Bootstrap Local Eval Toolchain (`tofu` + `kind`) and Dissect a Full `devops-bench` Run
+- **Focus**: End-to-end live-cluster eval lifecycle (`Provision → Agent → Chaos → Deterministic Verify → Judge → Teardown`), `--no-infra` vs live Kind, `results.json` anatomy, and separating `INFRA_FAILURE` from `GRADED_FAIL`.
+- **Repos**: `~/src/devops-bench`
+- **Upstream PR Target (Tier 1)**: Small pipeline/CLI/trajectory fix in `devops-bench` (e.g., `#285` partial trajectory retention on timeout, `#286`/`#290` judge fallback, `#291` model ID canonicalization).
 
 ---
 
-## Track 2 — Agentic Harness Architecture & Eval-Driven Tuning ("调系统")
+## Track 1 — Evals, Verifiers, Statistics & L0 Sandbox Planes ("造尺子与看清沙箱底座")
 
-### Issue M2.1: Dissecting `kube-agents` Harness & Its `devops-bench` Plugin Seam
-- **Learning Objectives**:
-  - How a production multi-agent harness is structured: front-door router (`agents/chat`), specialists (`agents/platform`, `agents/cluster`), A2A bus (`a2a/`), and audited API proxy (`kube-proxy/`).
-  - How `kube-agents/bench` extends `devops-bench` out-of-tree via entry points (`--agent-type kubeagents`, `inject` door vs `api` door, delegated `worker_trajectory.py`, and `hermes_otel` `model_time.py`).
-- **Code Reading (`~/src/kube-agents`)**:
-  - `bench/kube_agents_bench/harness.py`, `inject_transport.py`, `worker_trajectory.py`, `model_time.py`, `verifiers.py`.
-  - `agents/chat/SOUL.md`, `agents/platform/SOUL.md`, `agents/cluster/SOUL.md`.
-- **Hands-On Lab**:
-  - Run `kube-agents`'s offline bench test suite (`bench/tests/` against `tests/fixtures/runs/`), then bring up a local Kind install (`hack/kind-up.sh`) and run a local eval (`agent-kanban-smoke` / `chat-routing-own-cluster-namespaces`), tracing front-door + worker spans and token buckets.
-- **Upstream Contribution Opportunity (`kube-agents`)**:
-  - Pick up an unassigned `domain:*` eval case or bench harness improvement in `gke-labs/kube-agents` (e.g., open `priority:p1` bench cases like `#7212`, `#7213`, `#7214`, `#7215`, following the overlap check first).
+### `[M1.1]` (#3) Deterministic Verifiers, Goodhart's Law, and Anti-Reward-Hacking (`cheat_detection`)
+- **Focus**: Outcome vs trajectory grading, `verification_spec` trees, Reward Hacking threat modeling, and comparing post-hoc `cheat_detection` in `devops-bench` against zero-trust structural boundaries (`Substrate` `atenet-egress` & `AX` Setup-vs-Task Actor split).
+- **Repos**: `~/src/devops-bench` (contrasted with `~/src/agent-substrate` & `~/src/ax`)
+- **Upstream PR Target (Tier 1)**: New reproducible `tasks/kind/<scenario>/task.yaml` or anti-cheating/verifier hardening (`#245`, `#248`, `#249`, `#250`).
 
-### Issue M2.2: Full `Red → Implement → 3× Green` Loop & Harness Matrix Experiment
-- **Learning Objectives**:
-  - **Failure Taxonomy construction**: diagnosing whether agent failures stem from context dilution, missing tool affordances, ambiguous skill instructions, or routing mistakes.
-  - Quantifying **Quality × Latency (`llm_s`) × Token Cost** trade-offs across prompt/skill decompositions and model-routing configs.
-- **Code Reading (`~/src/kube-agents`)**:
-  - `.agents/rules/eval_driven_development.md`, `docs/eval-gate-roster.md`, `agents/platform/skills/`, `agents/cluster/skills/`.
-- **Hands-On Lab**:
-  - Execute a complete **Eval-Driven Development** cycle: establish a reproducible Red case, refine a skill/prompt/routing config, prove `3× Green` with zero regressions, and compare latency/token metrics before vs. after.
-- **Upstream Contribution Opportunity (`kube-agents`)**:
-  - Submit an eval-backed skill, triage, or latency/token improvement PR to `gke-labs/kube-agents` complete with `Red → 3× Green` evidence.
+### `[M1.2]` (#4) Statistical Eval Engineering: `pass@k` vs `pass^k`, Confidence Intervals, and Paired Verdicts
+- **Focus**: *"An agent is a distribution, not a function"* — unbiased `pass@k` (discovery/RL exploration) vs `pass^k` (SRE production reliability), paired Head-vs-Base confidence intervals, and tiered CI cost budgets.
+- **Repos**: `~/src/devops-bench`, `~/src/eval-runner`, `~/src/kube-agents/bench/`
+- **Upstream PR Target (Tier 1)**: `devops-bench` multi-iteration `Pass@k`/`Pass^k` aggregation (`roadmap.md`) or `eval-runner` statistical/runner unit.
+
+### `[M1.3]` (#12) L0 Sandbox & Task Plane Architecture: `Agent Substrate` + `AX` vs `agent-sandbox` vs `Kind`
+- **Focus**: Why running Evals, RLVR rollouts, and RSI factories at 10,000+ episode scale breaks K8s `etcd` and naive Pod-per-task runtimes — and how **`agent-substrate/substrate`** (actor multiplexing, `<500ms` gVisor snapshot/resume, `atenet-egress` credential injection, Actor Forking) + **`google/ax`** (`Task`/`Workspace`/`Model` in PostgreSQL, PID-1 `ax-task-runner`, roadmap Task Branching & Runner Trajectory Collection) solve it. Compare side-by-side with `kubernetes-sigs/agent-sandbox` (`eval-runner` / `auto-optimizer`) and `devops-bench` Docker/Kind sandboxes.
+- **Repos**: `~/src/agent-substrate`, `~/src/ax`, `~/src/env-rl` (guest/init comparison), `~/src/eval-runner`
+- **Upstream PR Target (Tier 2 — Low Weight, Surgical Only)**: Optional small, high-certainty fix in `google/ax` or `agent-substrate/substrate` (e.g., `ax#863` PID 1 zombie reaping in `ax-runner` compared against `env-rl/cmd/ate-env-guest/init_linux.go`, small `ax` CLI/store edge cases `#854`–`#859`, or a `ready-for-pr` / cold-resume benchmark item in `substrate` `#4521`/`#4534` — zero speculative redesigns).
 
 ---
 
-## Track 3 — Data Curation, Rejection Sampling & RLVR Environments ("造考场 / 训模型")
+## Track 2 — Production Agentic Harness & Eval-Driven Tuning ("调系统")
 
-### Issue M3.1: Algorithmic Intuition with `rl-for-k8s` — SFT (BC) vs. Rejection Sampling vs. Policy Gradient
-- **Learning Objectives**:
-  - Build concrete mathematical and debugging intuition (without getting lost in boilerplate) for:
-    - **Witness-backed Synthetic Data** & **Constraint Oracles** (verifiers);
-    - **Behavioral Cloning (SFT)** vs. **Self-Imitation / Expert Iteration (Rejection Sampling / Best-of-N distillation)**;
-    - **Test-Time Compute (`Best-of-K` + Verifier)** vs. **RL (`PPO` / `GRPO`)**, **Advantage**, **KL Penalty**, and **Entropy / Policy Collapse** (why naive PPO hurt in `schedgym` `DESIGN.md` §11j!).
-- **Code Reading (`~/src/rl-for-k8s`)**:
-  - `DESIGN.md` (especially training recipe & §11b–11k experiments), `src/schedgym/generator.py`, `constraints.py`, `env.py`, `train.py`, `eval.py`.
-- **Hands-On Lab**:
-  - Run `pytest` and CPU-scale `schedgym.eval` / mini `schedgym.train` experiments (`JAX_PLATFORMS=cpu`), plotting single-shot vs. `best-of-K` vs. KL penalty effects.
-- **Upstream Contribution Opportunity (`rl-for-k8s`)**:
-  - Add a diagnostic experiment, GRPO comparison baseline, or reproducibility/test enhancement if an actionable gap emerges.
+### `[M2.1]` (#5) Production Multi-Agent Harness Architecture: `kube-agents`, A2A Bus, and `devops-bench` Seam
+- **Focus**: Multi-persona privilege separation (`chat`, `platform`, `cluster`), A2A `inject` transport vs `api` door, gVisor port-forward constraints, distributed `worker_trajectory.py` stitching, `hermes_otel` `model_time.py`, and KV-cache / context economics.
+- **Repos**: `~/src/kube-agents`
+- **Upstream PR Target (Tier 1)**: Unassigned `bench` / `domain:*` eval case or harness telemetry/verifier fix in `gke-labs/kube-agents`.
 
-### Issue M3.2: Trajectory Curation & Verifier-Filtered Synthetic Data Distillation
-- **Learning Objectives**:
-  - Connect prior QLoRA SFT / synthetic-data experience to **live-verifier-gated Rejection Sampling**: why filtering multi-turn agent trajectories with deterministic `devops-bench` verifiers + step-efficiency criteria beats unverified LLM distillation, and how to prevent **data contamination** and **mode collapse**.
-- **Code Reading**:
-  - Compare trajectory schemas across `~/src/devops-bench/devops_bench/agents/result.py`, `~/src/kube-agents/bench/kube_agents_bench/worker_trajectory.py`, and `~/src/env-rl/internal/benchmarking/swebench/trajectories/`.
-- **Hands-On Lab**:
-  - Build a clean trajectory-curation pipeline on a family of Kind tasks: sample $N$ rollouts per task, filter by `verification_spec == PASS` + `cheat_detection == CLEAN` + minimal tool turns, and evaluate a small open-weight model (via `AGENT_PROVIDER=ollama` or remote vLLM) before/after curation.
-- **Upstream Contribution Opportunity (`devops-bench`)**:
-  - Upstream clean trajectory export / replay or Ollama / open-weight harness ergonomics improvements discovered during distillation.
-
-### Issue M3.3: Wrapping Kubernetes Tasks as RLVR Environments (`verifiers` + `env-rl`)
-- **Learning Objectives**:
-  - Understand how **Eval = RL Environment**: mapping `devops-bench` (`task.yaml` + `verification_spec`) onto Prime Intellect `verifiers` (`Taskset` + `Rubric` + `MultiTurnEnv`) and `gke-labs/env-rl` (`ate_env_rl` gVisor actor fleet + `verl` rollout loop).
-  - Understand **GRPO** mechanics (`group_size`, group-relative advantage without a critic network), **Reward Shaping** (binary outcome vs. partial rubric credit + format/efficiency penalties), and catching live **Reward Hacking** during rollouts.
-- **Code Reading**:
-  - `~/src/verifiers/docs/`, `verifiers/`.
-  - `~/src/env-rl/docs/architecture.md`, `clients/python/src/ate_env_rl/`, `examples/Qwen3-1.7B-verl/`.
-- **Hands-On Lab**:
-  - Wrap a fast Kubernetes/config remediation task into a `verifiers` / `ate_env_rl`-compatible environment locally; test parallel rollout + rubric scoring; (optional cloud GPU step) run a small `Qwen3` GRPO run and inspect reward, length, and KL curves.
-- **Upstream Contribution Opportunity (`env-rl` or `verifiers`)**:
-  - Contribute an integration test, doc clarification, or DevOps/K8s environment example/adapter improvement following `env-rl`'s criteria table workflow.
+### `[M2.2]` (#6) Eval-Driven Harness Engineering: `Red -> Implement -> 3x Green` & Quality/Latency/Cost Matrix
+- **Focus**: Failure Taxonomy triage from raw traces, strict EDD loop discipline, progressive disclosure in `SKILL.md`, and tiered model-routing experiments (`pass_rate × p95_llm_s × tokens`).
+- **Repos**: `~/src/kube-agents`
+- **Upstream PR Target (Tier 1)**: Eval-backed skill, tool compaction, or routing optimization PR in `gke-labs/kube-agents`.
 
 ---
 
-## Track 4 — Building the RSI Software Factory ("自迭代工厂")
+## Track 3 — Synthetic Data, Rejection Sampling & RLVR on Substrate ("造考场 / 训模型")
 
-### Issue M4.1: Inside `auto-optimizer` — Trust Boundaries in an RSI Loop
-- **Learning Objectives**:
-  - Why *"The harness decides, the agent proposes"* is the foundational law of RSI software factories.
-  - Designing **Goodhart-resistant composite objectives** (e.g., `pass^k` on dev set + non-regression on held-out set + latency/token budget) and **credential-free sandboxes** so the optimizing agent cannot game its own evaluator.
-- **Code Reading (`~/src/auto-optimizer`)**:
-  - `AGENTS.md`, `docs/design.md`, `.goals/`, `pkg/`, `cmd/`.
-  - Contrast with `~/src/autoresearch/program.md` & `train.py`.
-- **Hands-On Lab**:
-  - Run `auto-optimizer`'s unit & Kind E2E tests locally; trace a complete `goal → sandboxed agent proposal → trusted re-measurement → PR` cycle.
-- **Upstream Contribution Opportunity (`auto-optimizer`)**:
-  - Pick an atomic (<200-line) open issue in `gke-labs/auto-optimizer` and ship a clean Go PR.
+### `[M3.1]` (#7) De-Mystifying Post-Training Mechanics with `rl-for-k8s`: SFT (BC) vs Rejection Sampling vs PPO/GRPO
+- **Focus**: Witness-backed synthetic data, deterministic constraint oracles, Behavioral Cloning vs Self-Imitation (Expert Iteration / Rejection Sampling), test-time `Best-of-K`, Advantage, KL damping, Entropy Collapse, and why naive PPO degraded `schedgym` (`DESIGN.md` §11j).
+- **Repos**: `~/src/rl-for-k8s`
+- **Upstream PR Target (Tier 1)**: GRPO comparison baseline, diagnostic test, or reproducibility improvement in `gke-labs/rl-for-k8s`.
 
-### Issue M4.2: Capstone — Closed-Loop `ka-rsi` Harness Optimizer for `kube-agents`
-- **Learning Objectives**:
-  - Synthesize Tracks 1–4 into a working **Harness-level RSI loop**: automated failure-trace diagnosis → single-variable hypothesis (skill wording, tool description, or routing threshold) → deterministic + statistical eval gate (dev + holdout split) → keep/revert & draft PR generation.
-- **Hands-On Lab & Upstream Outcome**:
-  - Run an unattended multi-iteration optimization experiment over a fixed suite of local Kind `devops-bench` / `kube-agents` tasks, audit the winning diffs as a human engineer, and upstream the validated improvement as a high-signal PR to `kube-agents` or `devops-bench`.
+### `[M3.2]` (#8) Verifier-Gated Trajectory Curation, Runner-Level Capture (`AX`), and Small-Model Distillation
+- **Focus**: Live-verifier-gated Rejection Sampling (`verification_spec == PASS` + `cheat_detection == CLEAN` + step efficiency + error-recovery diversity), assistant-only loss masking, decontamination, how `AX`'s planned runner-layer trajectory capture automates dataset collection at fleet scale, and closed-loop evaluation of open-weight models (`Ollama` / `vLLM`).
+- **Repos**: `~/src/devops-bench`, `~/src/ax` (telemetry/runner trajectory design), `~/src/env-rl` (trajectory formats)
+- **Upstream PR Target (Tier 1 / optional surgical Tier 2)**: Trajectory export/replay or open-weight provider ergonomics in `devops-bench` (or small OTel/trajectory hook in `ax` if aligned with active issue).
+
+### `[M3.3]` (#9) RLVR Systems Architecture: `PrimeIntellect/verifiers`, `env-rl` on `Agent Substrate`, and GRPO
+- **Focus**: Mapping `Eval == RL Environment` (`verifiers`), tracing how **`gke-labs/env-rl` (`ate-env-rl`) layers directly on `agent-substrate/substrate`** (`ate-env-api` on-demand `ActorTemplate` derivation, `ensureAwake` over `atenet`, `ate-env-guest` PID 1, `LoopRunner` HTTP/2 gRPC channel safety), why Substrate snapshot/forking eliminates the 80% rollout straggler bottleneck in GRPO (`group_size=G`), and reading live RLVR health curves (`examples/Qwen3-1.7B-verl`).
+- **Repos**: `~/src/verifiers`, `~/src/env-rl`, `~/src/agent-substrate`
+- **Upstream PR Target (Tier 1 / optional surgical Tier 2)**: Criteria-backed improvement/test in `gke-labs/env-rl` or environment adapter in `verifiers` (or small `env-rl`-motivated bug/benchmark fix in `substrate` if `ready-for-pr`).
+
+---
+
+## Track 4 — RSI Software Factories ("自迭代闭环")
+
+### `[M4.1]` (#10) Zero-Trust RSI Software Factory Architecture: `auto-optimizer` vs `AX` Task/Workspace Plane
+- **Focus**: *"The harness decides, the agent proposes"*, Goodhart-resistant composite objectives (Dev + Holdout + latency/token/bloat penalties), and architectural comparison between `auto-optimizer` (`agent-sandbox` + `service-portals`) and running RSI proposer sessions as declarative **`AX` `Task` + `Workspace`** workloads on **Agent Substrate** (`atenet-egress` + `Suspend`/`Resume`/Branching).
+- **Repos**: `~/src/auto-optimizer`, `~/src/ax`, `~/src/autoresearch`
+- **Upstream PR Target (Tier 1)**: Atomic (<200-line) Go PR in `gke-labs/auto-optimizer`.
+
+### `[M4.2]` (#11) Capstone: End-to-End `ka-rsi` Self-Improvement Loop & Validated Upstream PR
+- **Focus**: Full 5-layer synthesis (L0 isolated proposer execution $\rightarrow$ L1 deterministic + statistical Dev/Holdout gate $\rightarrow$ L2 `kube-agents` skill/routing target $\rightarrow$ L3 archived verified trajectories $\rightarrow$ L4 automated keep/revert loop) + mixed final `socratic-tutor` mastery check (`5/5`) + shipping a validated win upstream.

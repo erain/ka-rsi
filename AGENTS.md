@@ -6,13 +6,15 @@
 
 - **This repository (`/home/ubuntu/ka-rsi`)** holds **only** the project map, architecture notes, concept syntheses, and cross-repo experiment scripts (`docs/`, `notes/`, `experiments/`).
 - **All upstream repositories live in `/home/ubuntu/src/<repo>`** with full read/write Git checkouts (and convenience symlinks under `repos/<repo>` gitignored here):
-  - `/home/ubuntu/src/devops-bench` (`kubernetes-sigs/devops-bench`)
-  - `/home/ubuntu/src/kube-agents` (`gke-labs/kube-agents`)
-  - `/home/ubuntu/src/eval-runner` (`gke-labs/eval-runner`)
-  - `/home/ubuntu/src/auto-optimizer` (`gke-labs/auto-optimizer`)
-  - `/home/ubuntu/src/env-rl` (`gke-labs/env-rl`)
-  - `/home/ubuntu/src/verifiers` (`PrimeIntellect-ai/verifiers`)
-  - `/home/ubuntu/src/rl-for-k8s` (`gke-labs/rl-for-k8s`)
+  - `/home/ubuntu/src/agent-substrate` (`agent-substrate/substrate`) — L0 high-density gVisor/microVM actor runtime
+  - `/home/ubuntu/src/ax` (`google/ax`) — L0 declarative `Task` / `Workspace` / `Model` orchestrator on Substrate
+  - `/home/ubuntu/src/devops-bench` (`kubernetes-sigs/devops-bench`) — L1 live-cluster benchmark & verifiers
+  - `/home/ubuntu/src/eval-runner` (`gke-labs/eval-runner`) — L1 statistical Confidence-Interval CI for evals
+  - `/home/ubuntu/src/kube-agents` (`gke-labs/kube-agents`) — L2 production multi-agent Kubernetes harness
+  - `/home/ubuntu/src/verifiers` (`PrimeIntellect-ai/verifiers`) — L3 RLVR `Taskset + Rubric + Environment` library
+  - `/home/ubuntu/src/env-rl` (`gke-labs/env-rl`) — L3 RL/eval environment fleet built directly on Agent Substrate
+  - `/home/ubuntu/src/rl-for-k8s` (`gke-labs/rl-for-k8s`) — L3 JAX RL scheduling lab (`schedgym`)
+  - `/home/ubuntu/src/auto-optimizer` (`gke-labs/auto-optimizer`) — L4 zero-trust RSI software factory
 - Because upstream repositories move quickly, always fetch `upstream/main` inside `/home/ubuntu/src/<repo>` and cut a fresh feature branch before making any upstream change.
 
 ## 2. Planning & Execution Pattern (GitHub Issues as Source of Truth)
@@ -49,7 +51,20 @@ Before touching any upstream repository in `~/src/<repo>`, **always re-read that
 - **Draft mode & small scope**: Push feature branches to the `erain/<repo>` fork. Keep PRs small and single-purpose (ideally S/M/L, under 200–500 lines). Always open PRs as `--draft` and never mark ready or merge without explicit user instruction.
 - **Author's first review**: Run the repository's full test, lint, and boilerplate targets locally and re-read the complete `git diff` before proposing.
 
+### Contribution Weighting Across Tiers
+- **Tier 1 — Primary Upstream PR Targets (Normal/High Weight)**: `devops-bench`, `kube-agents`, `eval-runner`, `auto-optimizer`, `env-rl` (and `rl-for-k8s` / `verifiers`). Most milestone PRs land here (new tasks/verifiers, `pass@k` aggregation, cheat-detection hardening, harness optimizations, RL environment adapters).
+- **Tier 2 — Mature Core Runtime Targets (Low Weight, Surgical Scope Only)**: `google/ax` and `agent-substrate/substrate`. Treat these primarily as our **L0 architectural foundation** and cross-layer reference; **do not propose large refactors or speculative API changes**. Only pursue small, high-certainty PRs (e.g., `ready-for-pr` issues, self-contained lifecycle/PID-1/CLI bug fixes, OTel/trajectory hooks, or benchmark harness improvements) when directly motivated by an Eval/RL/RSI bottleneck and aligned with maintainer consensus.
+
 ### Repo-Specific Contracts
+- **`agent-substrate/substrate` (Tier 2 — Surgical Only)**:
+  - Only pick up issues with maintainer consensus (`ready-for-pr`) or small, clear bug/doc fixes; discuss before building.
+  - **No issue or PR references (`#1234`, `Fixes #1234`, URLs) in commit messages** (put them only in the PR description).
+  - Run `make verify` and `make test` (includes copyright headers, `misspell` US English, `go mod tidy`, and OTel Weaver metric registry validation via `hack/verify/metrics.sh`). Any test skipping on a missing local precondition must fail closed in CI via a named predicate (`dockerenv.Required()`).
+  - Pre-v1.0 compatibility policy: no `reserved` proto fields, deprecated aliases, or fallback shims.
+- **`google/ax` (Tier 2 — Surgical Only)**:
+  - `pkg/apis/v1alpha1/*.proto` are the single source of truth (`make generate`); `internal/store/postgres/schema.go` and `schema.sql` change together; `internal/substrate/client.go` is the sole non-test caller of Substrate's Control API.
+  - Load `skills/substrate/SKILL.md` when touching Substrate boundaries and run `skills/sync-contract/SKILL.md` before finishing.
+  - Run `GOTOOLCHAIN=auto make verify`, `go build ./cmd/ax ./cmd/ax-server ./cmd/ax-task-runner`, and `go test ./...` (Apache 2.0 header required on every `.go`, `.sh`, `Makefile`, `Dockerfile`).
 - **`kubernetes-sigs/devops-bench` (CNCF `kubernetes-sigs`)**:
   - Exclusively use `uv` (`uv sync`, `uv run pytest`, `uv run ruff check --fix && uv run ruff format`, `uv run pre-commit run --all-files`).
   - Every Python file requires complete type hints and the Apache 2.0 license header (`uv run python hack/boilerplate.py --dry-run`).
