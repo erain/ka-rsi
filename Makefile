@@ -13,7 +13,7 @@ serve: site ## Preview the interactive portal locally at http://localhost:3000
 	python3 -m http.server 3000 -d site
 
 deploy-preview: verify-site ## Deploy a preview URL to Vercel Free (Hobby) tier
-	npx --yes vercel
+	vercel
 
 deploy-prod: verify-site ## Deploy production site/ to Vercel Free (Hobby) tier
-	npx --yes vercel --prod
+	vercel --prod

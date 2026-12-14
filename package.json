@@ -7,8 +7,8 @@
     "build": "python3 scripts/build_site.py",
     "check": "python3 scripts/build_site.py --check",
     "dev": "python3 -m http.server 3000 -d site",
-    "deploy:preview": "npx --yes vercel",
-    "deploy:prod": "npx --yes vercel --prod"
+    "deploy:preview": "vercel",
+    "deploy:prod": "vercel --prod"
   },
   "repository": {
     "type": "git",
