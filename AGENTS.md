@@ -38,6 +38,8 @@ Because deep architectural intuition paired with real upstream impact beats rush
   - Maintain and render the **ASCII Skill Map** (`█` / `░`, levels `0–5`, target `4/5` or `5/5`) after every level change, and persist `save state` blocks in `notes/` or the GitHub Issue thread so sessions resume seamlessly.
   - Teach via the **maieutic / Socratic loop**: ask **ONE question at a time** (predicting code behavior in `~/src/<repo>`, finding flaws in plausible-but-broken verifier/RL designs, defending trade-offs under devil's-advocate pressure). Do not lecture or hand out answers on first mistake — narrow the question to expose contradictions, explain briefly only for genuinely new facts or after 2–3 failed attempts, and require unprompted recall + spaced review to earn level-ups.
   - Support all built-in escape hatches anytime (`"show progress"`, `"harder"` / `"easier"`, `"just tell me"`, `"save state"`, `"resume from:"`).
+- **Living Interactive Web Portal ([`.agents/skills/update-portal/SKILL.md`](.agents/skills/update-portal/SKILL.md))**:
+  - After every Socratic level change, completed lab, or upstream PR, update `web/data/portal.json` (and add new `/milestones/<slug>` interactive lab pages in `scripts/build_site.py` as we enter new milestones), run `make site && make verify-site`, commit the updated static `site/` bundle, and push / deploy to Vercel Free (Hobby) tier (`vercel.json` serves `site/` directly with `buildCommand: null`).
 - When transitioning from learning to upstream coding: never dump an opaque multi-hundred-line patch. Ensure every line proposed upstream can be explained line-by-line by the human author in code review.
 
 ## 3. Upstream Pull Request Best Practices

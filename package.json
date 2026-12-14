@@ -1,0 +1,17 @@
+{
+  "name": "ka-rsi-portal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interactive multi-page learning & progress portal for ka-rsi (Evals -> Harness -> RLVR -> RSI on Kubernetes, Substrate & AX)",
+  "scripts": {
+    "build": "python3 scripts/build_site.py",
+    "check": "python3 scripts/build_site.py --check",
+    "dev": "python3 -m http.server 3000 -d site",
+    "deploy:preview": "npx --yes vercel",
+    "deploy:prod": "npx --yes vercel --prod"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/erain/ka-rsi"
+  }
+}

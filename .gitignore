@@ -1,6 +1,10 @@
 # Symlinks to upstream checkouts in ~/src/
 repos/
 
+# Vercel local project binding & Node scratch
+.vercel/
+node_modules/
+
 # Python / Go / local experiment artifacts
 .venv/
 __pycache__/

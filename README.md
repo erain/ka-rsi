@@ -2,6 +2,23 @@
 
 A structured learning map, architecture index, and experiment notebook for exploring modern **Eval-Driven ML & Agentic Systems Engineering** — starting from **Evals & Verifiers**, through **Agentic Harness Architecture** and **Synthetic Data / RLVR**, to **RSI Software Factories** — anchored in real upstream Kubernetes AI projects.
 
+## Interactive Web Portal (Vercel Free Hobby Tier)
+
+This repository includes a zero-dependency, multi-page interactive learning & progress portal generated from [`web/data/portal.json`](web/data/portal.json) into [`site/`](site/) (`buildCommand: null`, `outputDirectory: "site"` in [`vercel.json`](vercel.json) — zero Vercel build minutes, zero serverless runtime cost):
+
+- **`/`** — **Mission Control & Progress Ledger**: Interactive 11-milestone inspector, Socratic mastery counters, upstream PR ledger, and chronological architecture journal.
+- **`/architecture`** — **5-Layer (`L0`–`L4`) & 9-Repo Interactive Sandbox**: Live upstream/downstream dependency highlighter + 3-paradigm GKE Sandbox Scale Simulator (`10` episodes → `1,000,000` AX tasks).
+- **`/mental-map`** — **Systems Engineer's De-Mystification Lab**: Live `pass@k` vs `pass^k` + 95% Wilson CI SVG curve simulator, live 8-actor `GRPO + Substrate` gradient/failure simulator, and 7 Systems $\leftrightarrow$ AI isomorphism cards.
+- **`/socratic`** — **Jane Street Socratic 54-Subskill Matrix**: Full `0–5` mastery tracker and 1-click session kickoff prompt copier.
+- **`/milestones/m0-1`** — **`[M0.1]` Deep-Dive Lab**: Interactive 6-stage `devops-bench` wire stepper (`Live Kind` vs `--no-infra` toggle) and `results.json` field dissector.
+
+```bash
+make site          # Regenerate site/ from web/data/portal.json
+make verify-site   # Check deterministic sync (also enforced by GitHub Actions)
+make serve         # Preview locally at http://localhost:3000
+make deploy-prod   # Deploy static site/ to Vercel production
+```
+
 ## Quick Navigation
 
 - **[AGENTS.md](AGENTS.md)** — Workspace conventions, Senior Staff IC learning workflow, and per-repository upstream PR best practices.
