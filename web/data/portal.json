@@ -5,9 +5,19 @@
     "repo_url": "https://github.com/erain/ka-rsi",
     "epic_issue": 1,
     "active_milestone": "M0.1",
-    "last_updated": "2026-12-19"
+    "last_updated": "2026-12-20"
   },
   "journal": [
+    {
+      "date": "2026-12-20",
+      "tag": "GCP Handoff",
+      "title": "固化 GCP / GKE / GPU 接管检查点 (notes/handoff-gcp.md)，准备切换至全权限云端环境推进",
+      "summary": "由于本机缺少 GPU 且多套 K8s/GKE 控制面（kube-agents seeded fleet、eval-runner GCS/WI、Substrate+AX 与 env-rl GRPO）在纯 GCP 环境运行更高效，整理交接文档 notes/handoff-gcp.md 与完整接管 Prompt；后续将在 GKE 与云端 GPU 环境中继续沿 Issue #2 [M0.1] 与 socratic-tutor 闭环推进。",
+      "links": [
+        {"label": "Handoff Doc", "url": "https://github.com/erain/ka-rsi/blob/main/notes/handoff-gcp.md"},
+        {"label": "Epic #1", "url": "https://github.com/erain/ka-rsi/issues/1"}
+      ]
+    },
     {
       "date": "2026-12-19",
       "tag": "Baseline & Infra",
