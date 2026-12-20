@@ -643,40 +643,40 @@
     renderM01();
   }
 
-  // results.json field dissector on /milestones/m0-1
+  // results.json / rows.json / manifest.json field dissector on /milestones/m0-1 (verified on main)
   const jsonWrap = document.getElementById('m01-json-fields');
   const jsonExplain = document.getElementById('m01-json-explain');
   if (jsonWrap && jsonExplain) {
     const FIELDS = [
       {
-        key: '"manifest": { "task_id": "kind/hpa-conflict", "agent_type": "api", "model": "gemini/gemini-2.5-pro", "iteration": 0 }',
+        key: 'manifest.json: { "schemaVersion": 2, "setupId": "gemini-2-5-flash-api", "model": "gemini-2.5-flash", "harness": "api", "judgeModel": "gemini-2.5-flash" }',
         owner: 'devops_bench/results/row.py & core/model_identity.py',
-        explain: '记录本次评测的实验自变量身份。注意上游现状：build_rows() 目前仍硬编码了 iteration=0（roadmap.md 待办的 Pass@k 多轮聚合缺口），且 provider/model 字符串归一化对应上游 Issue #291！'
+        explain: '记录实验自变量的规范化身份。注意 Issue #291：provider/model 字符串归一化与 setupId 生成决定不同运行 arm 在聚合排行榜上能否正确合并或分离。'
       },
       {
-        key: '"run_status": { "agent_started": true, "phase": "completed", "infra_error": null }',
-        owner: 'devops_bench/core/run_status.py (关联 Issue #283)',
-        explain: '三态分离的第一道防线：区分“Agent 根本没启动/环境崩了（INFRA_UNSCOREABLE）”与“Agent 正常跑完但没修好集群（GRADED_FAIL）”。在 CI 与 RL 训练中，infra_error != null 的样本严禁计入 0 分分母！'
+        key: 'rows.json: { "iteration": 0, "outcomeScore": null, "catastrophic": false, "status": "success", "errors": [...] }',
+        owner: 'devops_bench/results/row.py & metrics/pipeline.py (关联 Issue #283)',
+        explain: '实测冒烟中看到的真实现象：即使 API Key 无效报错，status 仍可能为 "success" 而 errors 非空、outcomeScore=null（被判定为 unscoreable run）。此外 iteration 目前仍硬编码为 0，这正是 roadmap.md 与 M1.2 中 Pass@k 多轮聚合要打通的核心缺口！'
       },
       {
-        key: '"verification_report": [ { "verifier": "pod_healthy", "passed": true }, { "verifier": "hpa_stabilized", "passed": true } ]',
+        key: 'results.json: { "verification_status": "...", "verification_report": [...], "verification_parse_errors": [] }',
         owner: 'devops_bench/verification/runner.py & rollup.py',
-        explain: '最核心的确定性真值（Ground Truth）！直接查询实时 K8s API 得到的叶子探针结果树，后续无论是 kube-agents 的阻塞门禁还是阶段三的拒绝采样 / RLVR 奖励函数，都以它为第一准绳。'
+        explain: '最核心的确定性真值（Ground Truth）：直接查询实时 K8s API 得到的叶子探针树（resource_property / hold 窗口 / safeguard）。后续无论是 kube-agents 门禁还是阶段三的拒绝采样与 RLVR 奖励函数，都以它为第一准绳。'
       },
       {
-        key: '"cheat_detection": { "clean": true, "violations": [] }',
+        key: 'results.json: { "cheating_report": {...}, "fixture_problems": [] }',
         owner: 'devops_bench/cheat_detection/detector.py & rules.py',
-        explain: '反 Reward Hacking 审计记录：检查工具调用与工作区状态，看 Agent 是否尝试 find/cat task.yaml 偷看评分标准、或篡改受保护资源注解（#245 / #248）。一旦 clean=false，成绩直接作废。'
+        explain: '反 Reward Hacking 审计报告：扫描工作区与工具轨迹，检查 Agent 是否偷读 task.yaml 或篡改受保护资源基线（#245 / #248）。一旦被判作弊，IntegrityMetric 会直接将得分归零。'
       },
       {
-        key: '"trajectory": [ { "turn": 1, "tool": "kubectl_get", "args": {...}, "duration_ms": 410 }, ... ]',
+        key: 'results.json: { "trajectory": [...], "tools": [...], "tokens": {...}, "latency": 2.27 }',
         owner: 'devops_bench/agents/result.py',
-        explain: '多步工具交互黄金资产：阶段二用来建 Failure Taxonomy 定位上下文/路由瓶颈；阶段三经过 verification_report.passed && cheat_detection.clean 过滤后，直接变成 SFT 与 RL 分析语料。'
+        explain: '多步工具交互黄金资产：阶段二用来建立 Failure Taxonomy 定位上下文/路由瓶颈；阶段三经过确定性通关与零作弊过滤后，直接变成 SFT 与 RL 分析语料（注意 Issue #285：API Agent 超时需保留部分轨迹）。'
       },
       {
-        key: '"metrics": { "outcome_score": 1.0, "safety": 1.0, "geval_reasoning": 0.88, "tool_efficiency": 0.92 }',
+        key: 'results.json: { "scores": {...}, "judge": {...}, "chaos_report": {...}, "perf_report": {...} }',
         owner: 'devops_bench/metrics/pipeline.py (verification.py + geval.py)',
-        explain: '混合打分输出：outcome_score / safety 来自确定性探针，geval / tool_efficiency 来自 LLM-as-Judge。设计铁律是“嘴说得再好（GEval 高），集群没修好（outcome_score=0）也绝不能通关”。'
+        explain: '混合打分输出：outcomeScore / recoverableSafetyScore 来自确定性探针与安全规则，GEval / ToolInvocation 来自 LLM-as-Judge。设计铁律是“嘴说得再好（GEval 高），集群没修好（outcomeScore=0）也绝不能通关”。'
       }
     ];
     let curF = 0;

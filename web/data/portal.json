@@ -5,9 +5,19 @@
     "repo_url": "https://github.com/erain/ka-rsi",
     "epic_issue": 1,
     "active_milestone": "M0.1",
-    "last_updated": "2026-12-13"
+    "last_updated": "2026-12-19"
   },
   "journal": [
+    {
+      "date": "2026-12-19",
+      "tag": "Baseline & Infra",
+      "title": "盘点 y8s 常驻集群、清理 4 个旧 Kind 释放内存，并跑通 devops-bench 全量基线 (2,363 passed)",
+      "summary": "验证 Multipass v1.38.0 三节点集群 y8s（Cilium eBPF + Gateway API v1.6.3 + PodCertificateRequest v1 + /dev/kvm）；清理闲置的 ate-dev/e2e/firsthand/glue-ax 四个旧 Kind 集群，释放宿主机可用内存至 39 GiB；校验 SHA256 安装 OpenTofu v1.13.12；在 ~/src/devops-bench 完成 uv sync --frozen、ruff 与 license 校验，并在隔离环境跑通 2,363 passed / 12 skipped。同时顺手发现两个真实上游测试隔离与防主机泄漏隐患（openclaw 环境变量泄漏 + VClusterProvider 在存在 ~/.kube/config 时未拒绝主机上下文）及 --no-infra 冒烟实测 results.json/rows.json 真值结构。",
+      "links": [
+        {"label": "Issue #2 [M0.1]", "url": "https://github.com/erain/ka-rsi/issues/2"},
+        {"label": "M0.1 Wire Lab", "url": "/milestones/m0-1"}
+      ]
+    },
     {
       "date": "2026-12-13",
       "tag": "Portal & Vercel",
